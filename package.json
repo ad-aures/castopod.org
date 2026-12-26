@@ -18,7 +18,7 @@
   "devDependencies": {
     "@astrojs/sitemap": "3.0.5",
     "@astrojs/tailwind": "^5.1.5",
-    "@commitlint/cli": "^20.4.2",
+    "@commitlint/cli": "^20.5.3",
     "@commitlint/config-conventional": "^20.4.2",
     "@iconify-json/ri": "^1.2.10",
     "@tailwindcss/typography": "^0.5.19",
@@ -26,6 +26,7 @@
     "@typescript-eslint/parser": "^6.7.2",
     "astro": "^3.6.5",
     "astro-xelement": "^3.2.0",
+    "commitizen": "^6.1.1",
     "cz-conventional-changelog": "^3.3.0",
     "eslint": "^8.49.0",
     "eslint-config-prettier": "^8.10.0",

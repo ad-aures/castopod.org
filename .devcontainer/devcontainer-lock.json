@@ -1,0 +1,9 @@
+{
+  "features": {
+    "ghcr.io/guiyomh/features/vim:0": {
+      "version": "0.0.2",
+      "resolved": "ghcr.io/guiyomh/features/vim@sha256:753e31e0e2f1cb09376bd0053d1865f91bd0a8b6dee5ff20da9296598eff8999",
+      "integrity": "sha256:753e31e0e2f1cb09376bd0053d1865f91bd0a8b6dee5ff20da9296598eff8999"
+    }
+  }
+}

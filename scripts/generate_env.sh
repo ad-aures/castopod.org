@@ -1,21 +1,44 @@
 #!/bin/bash
-set -e
+set -euo pipefail
 
 # Install jq to traverse json
 apt-get update && apt-get install jq -y -qq
 
 echo "Getting latest Castopod version and package urls ..."
 
-RELEASE_URL="https://code.castopod.org/api/v4/projects/2/releases"
-CASTOPOD_VERSION=$(echo $(curl --silent https://code.castopod.org/api/v4/projects/2/releases | jq '.[0] | .tag_name') | tr -d '"')
-LATEST_RELEASE_URL="https://code.castopod.org/api/v4/projects/2/releases/${CASTOPOD_VERSION}"
-CASTOPOD_PACKAGE_URL=$(echo $(curl --silent ${LATEST_RELEASE_URL} | jq '.assets.links[].url' | grep -e '.zip' | tr -d '"')) 
+releases_url="https://codeberg.org/api/v1/repos/adaures/castopod/releases"
+releases_json=$(curl -fsSL "$releases_url")
+
+castopod_version=$(printf '%s\n' "$releases_json" | jq -r '.[0].tag_name // empty')
+
+if [[ -z "$castopod_version" ]]; then
+  echo "Failed to parse release metadata from Codeberg API." >&2
+  exit 1
+fi
+
+CASTOPOD_PACKAGE_URL=$(
+  printf '%s\n' "$releases_json" \
+    | jq -r '.[0].assets[]?.browser_download_url // empty' \
+    | grep -E '\.zip$' \
+    | head -n 1 \
+    || true
+)
+
+if [[ -z "$CASTOPOD_PACKAGE_URL" ]]; then
+  echo "No .zip asset URL found in latest Castopod release." >&2
+  exit 1
+fi
+
+# strip only a leading 'v' if present
+CASTOPOD_VERSION_NO_V="${castopod_version#v}"
 
 echo "Done"
 
 echo "Creating .env file ..."
 
-echo PUBLIC_CASTOPOD_VERSION=${CASTOPOD_VERSION:1} > .env
-echo PUBLIC_CASTOPOD_PACKAGE_URL=$CASTOPOD_PACKAGE_URL >> .env
+{
+  printf 'PUBLIC_CASTOPOD_VERSION="%s"\n' "$CASTOPOD_VERSION_NO_V"
+  printf 'PUBLIC_CASTOPOD_PACKAGE_URL="%s"\n' "$CASTOPOD_PACKAGE_URL"
+} > .env
 
 echo "Done"
